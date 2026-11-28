@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCM 转 MP3 转换器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-on-tertiary-container: #31111D;
+            --md-sys-color-error: #B3261E;
+            --md-sys-color-on-error: #FFFFFF;
+            --md-sys-color-error-container: #F9DEDC;
+            --md-sys-color-on-error-container: #410E0B;
+            --md-sys-color-background: #FFFBFE;
+            --md-sys-color-on-background: #1C1B1F;
+            --md-sys-color-surface: #FFFBFE;
+            --md-sys-color-on-surface: #1C1B1F;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-outline-variant: #CAC4D0;
+            --md-sys-color-surface-container: #F3EDF7;
+            --md-sys-color-surface-container-high: #ECE6F0;
+            --md-sys-color-surface-container-highest: #E6E0E9;
+            --md-sys-color-inverse-surface: #313033;
+            --md-sys-color-inverse-on-surface: #F4EFF4;
+            --md-sys-color-inverse-primary: #D0BCFF;
+            --md-sys-typescale-display-large: 57px;
+            --md-sys-typescale-headline-large: 32px;
+            --md-sys-typescale-headline-medium: 28px;
+            --md-sys-typescale-title-large: 22px;
+            --md-sys-typescale-title-medium: 16px;
+            --md-sys-typescale-body-large: 16px;
+            --md-sys-typescale-body-medium: 14px;
+            --md-sys-typescale-label-large: 14px;
+            --md-sys-typescale-label-medium: 12px;
+            --md-sys-shape-corner-large: 16px;
+            --md-sys-shape-corner-medium: 12px;
+            --md-sys-shape-corner-small: 8px;
+            --md-sys-shape-corner-extra-large: 28px;
+            --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+            --md-sys-motion-duration-medium: 300ms;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--md-sys-color-surface);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            color: var(--md-sys-color-on-background);
+        }
+        
+        .app-header {
+            text-align: center;
+            margin-bottom: 32px;
+            width: 100%;
+            max-width: 640px;
+        }
+        
+        .app-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 4px 16px rgba(103, 80, 164, 0.3);
+        }
+        
+        .app-icon .material-icons-round {
+            font-size: 40px;
+            color: var(--md-sys-color-on-primary);
+        }
+        
+        .app-title {
+            font-size: var(--md-sys-typescale-headline-large);
+            font-weight: 700;
+            color: var(--md-sys-color-on-background);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .app-subtitle {
+            font-size: var(--md-sys-typescale-body-medium);
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        
+        .main-card {
+            background: var(--md-sys-color-surface-container);
+            border-radius: var(--md-sys-shape-corner-extra-large);
+            padding: 24px;
+            width: 100%;
+            max-width: 640px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .drop-zone {
+            border: 2px dashed var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+            background: var(--md-sys-color-surface);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .drop-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--md-sys-color-primary);
+            opacity: 0;
+            transition: opacity var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+        }
+        
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--md-sys-color-primary);
+            background: var(--md-sys-color-primary-container);
+        }
+        
+        .drop-zone:hover::before, .drop-zone.dragover::before {
+            opacity: 0.08;
+        }
+        
+        .drop-zone-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+        
+        .drop-zone-icon .material-icons-round {
+            font-size: 32px;
+            color: var(--md-sys-color-primary);
+        }
+        
+        .drop-zone-text {
+            font-size: var(--md-sys-typescale-body-large);
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: 8px;
+        }
+        
+        .drop-zone-hint {
+            font-size: var(--md-sys-typescale-body-medium);
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        
+        #fileInput { display: none; }
+        
+        .file-list {
+            margin-top: 24px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+        
+        .file-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .file-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .file-list::-webkit-scrollbar-thumb {
+            background: var(--md-sys-color-outline-variant);
+            border-radius: 4px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--md-sys-color-surface);
+            border-radius: var(--md-sys-shape-corner-medium);
+            margin-bottom: 8px;
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+        
+        .file-item:hover {
+            background: var(--md-sys-color-surface-container-high);
+        }
+        
+        .file-item.processing {
+            border-color: var(--md-sys-color-tertiary);
+            background: var(--md-sys-color-tertiary-container);
+        }
+        
+        .file-item.success {
+            border-color: #4CAF50;
+            background: #E8F5E9;
+        }
+        
+        .file-item.error {
+            border-color: var(--md-sys-color-error);
+            background: var(--md-sys-color-error-container);
+        }
+        
+        .file-cover {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--md-sys-shape-corner-small);
+            object-fit: cover;
+            margin-right: 16px;
+            display: none;
+            background: var(--md-sys-color-surface-container-highest);
+        }
+        
+        .file-cover.visible { display: block; }
+        
+        .file-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--md-sys-shape-corner-small);
+            background: var(--md-sys-color-surface-container-highest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+        
+        .file-icon .material-icons-round {
+            font-size: 28px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        
+        .file-info { flex: 1; min-width: 0; }
+        
+        .file-name {
+            font-size: var(--md-sys-typescale-title-medium);
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+        
+        .file-status {
+            font-size: var(--md-sys-typescale-body-medium);
+            color: var(--md-sys-color-on-surface-variant);
+        }
+        
+        .file-item.success .file-status { color: #2E7D32; }
+        .file-item.error .file-status { color: var(--md-sys-color-error); }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--md-sys-color-primary);
+            border-radius: 2px;
+            transition: width 0.2s var(--md-sys-motion-easing-standard);
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 8px;
+        }
+        
+        .md-icon-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+        }
+        
+        .md-icon-btn:hover {
+            background: var(--md-sys-color-surface-container-highest);
+        }
+        
+        .md-icon-btn.primary { color: var(--md-sys-color-primary); }
+        .md-icon-btn.error { color: var(--md-sys-color-error); }
+        .md-icon-btn.success { color: #2E7D32; }
+        
+        .md-icon-btn .material-icons-round { font-size: 22px; }
+        
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .md-filled-btn {
+            height: 40px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: var(--md-sys-typescale-label-large);
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+        }
+        
+        .md-filled-btn:hover {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 8px rgba(103, 80, 164, 0.24);
+        }
+        
+        .md-filled-btn:disabled {
+            display: none;
+        }
+        
+        .md-filled-btn .material-icons-round { font-size: 18px; }
+        
+        .md-tonal-btn {
+            height: 40px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: var(--md-sys-typescale-label-large);
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+        }
+        
+        .md-tonal-btn:hover {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+        
+        .md-tonal-btn:disabled {
+            display: none;
+        }
+        
+        .md-tonal-btn .material-icons-round { font-size: 18px; }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--md-sys-color-outline-variant);
+        }
+        
+        .stat-item { text-align: center; }
+        
+        .stat-value {
+            font-size: var(--md-sys-typescale-headline-medium);
+            font-weight: 700;
+            color: var(--md-sys-color-primary);
+        }
+        
+        .stat-label {
+            font-size: var(--md-sys-typescale-label-medium);
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .audio-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--md-sys-color-inverse-surface);
+            padding: 16px 24px;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .audio-player.visible { display: block; }
+        
+        .player-content {
+            max-width: 640px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .player-cover {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--md-sys-shape-corner-small);
+            object-fit: cover;
+            background: var(--md-sys-color-surface-variant);
+        }
+        
+        .player-info { flex: 1; min-width: 0; }
+        
+        .player-title {
+            color: var(--md-sys-color-inverse-on-surface);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: var(--md-sys-typescale-title-medium);
+        }
+        
+        .player-artist {
+            color: rgba(244, 239, 244, 0.7);
+            font-size: var(--md-sys-typescale-body-medium);
+            margin-top: 2px;
+        }
+        
+        .player-progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(244, 239, 244, 0.3);
+            border-radius: 2px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        
+        .player-progress-fill {
+            height: 100%;
+            background: var(--md-sys-color-inverse-primary);
+            border-radius: 2px;
+            width: 0%;
+        }
+        
+        .player-time {
+            color: rgba(244, 239, 244, 0.7);
+            font-size: var(--md-sys-typescale-label-medium);
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+        
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .player-btn {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            background: var(--md-sys-color-inverse-primary);
+            color: var(--md-sys-color-inverse-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+        }
+        
+        .player-btn:hover {
+            background: #E2D4FF;
+        }
+        
+        .player-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+            color: var(--md-sys-color-inverse-on-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.7;
+            transition: opacity var(--md-sys-motion-duration-medium);
+        }
+        
+        .player-close:hover { opacity: 1; }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.12;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+        
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 4px;
+            margin: 0 auto 32px;
+            max-width: 360px;
+        }
+        
+        .tab-item {
+            flex: 1;
+            height: 40px;
+            border: none;
+            border-radius: var(--md-sys-shape-corner-large);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: var(--md-sys-typescale-label-large);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: transparent;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: all var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tab-item.active {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: 0 1px 3px rgba(103, 80, 164, 0.3);
+        }
+        
+        .tab-item .material-icons-round { font-size: 18px; }
+        
+        .ekey-section {
+            display: none;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-shape-corner-medium);
+        }
+        
+        .ekey-section.visible { display: block; }
+        
+        .ekey-section label {
+            display: block;
+            font-size: var(--md-sys-typescale-label-large);
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface);
+            margin-bottom: 8px;
+        }
+        
+        .ekey-section input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-small);
+            font-size: var(--md-sys-typescale-body-medium);
+            font-family: monospace;
+            outline: none;
+            background: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            transition: border-color var(--md-sys-motion-duration-medium);
+        }
+        
+        .ekey-section input:focus {
+            border-color: var(--md-sys-color-primary);
+            border-width: 2px;
+            padding: 11px 15px;
+        }
+        
+        .ekey-hint {
+            font-size: var(--md-sys-typescale-body-small);
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: 8px;
+        }
+        
+        .ekey-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .ekey-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--md-sys-color-primary);
+        }
+        
+        .ekey-toggle label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 480px) {
+            body { padding: 16px; }
+            .main-card { padding: 16px; }
+            .app-title { font-size: var(--md-sys-typescale-headline-medium); }
+            .stats { gap: 16px; }
+            .file-actions { flex-wrap: wrap; }
+            .tab-bar { max-width: 280px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-icon">
+            <span class="material-icons-round" id="appIcon">music_note</span>
+        </div>
+        <h1 class="app-title" id="appTitle">NCM 转 MP3</h1>
+        <p class="app-subtitle" id="appSubtitle">网易云音乐 NCM 格式解密转换工具（纯浏览器端）</p>
+    </header>
+    
+    <div class="tab-bar">
+        <button class="tab-item active" data-tab="ncm">
+            <span class="material-icons-round">cloud_download</span>
+            网易云 NCM
+        </button>
+        <button class="tab-item" data-tab="qmc">
+            <span class="material-icons-round">headphones</span>
+            QQ音乐 QMC
+        </button>
+    </div>
+    
+    <main class="main-card">
+        <div class="ekey-section" id="ekeySection">
+            <label for="ekeyInput">加密密钥 (ekey)</label>
+            <input type="password" id="ekeyInput" placeholder="输入 ekey（Base64 字符串）">
+            <div class="ekey-toggle">
+                <input type="checkbox" id="showEkey">
+                <label for="showEkey">显示密钥</label>
+            </div>
+            <div class="ekey-hint">此文件需要手动输入 ekey，请使用 ekey-getter 工具获取</div>
+        </div>
+        
+        <div class="drop-zone" id="dropZone">
+            <div class="drop-zone-icon">
+                <span class="material-icons-round">folder_open</span>
+            </div>
+            <div class="drop-zone-text" id="dropZoneText">拖拽 NCM 文件到这里，或点击选择</div>
+            <div class="drop-zone-hint" id="dropZoneHint">支持批量转换，所有操作在本地完成</div>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".ncm">
+        
+        <div class="file-list" id="fileList"></div>
+        
+        <div class="actions">
+            <button class="md-filled-btn" id="convertBtn" disabled>
+                <span class="material-icons-round">transform</span>
+                开始转换
+            </button>
+            <button class="md-tonal-btn" id="downloadAllBtn" disabled>
+                <span class="material-icons-round">download</span>
+                打包下载
+            </button>
+            <button class="md-tonal-btn" id="clearBtn" disabled>
+                <span class="material-icons-round">delete_outline</span>
+                清空列表
+            </button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">文件总数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="successCount">0</div>
+                <div class="stat-label">转换成功</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="failCount">0</div>
+                <div class="stat-label">转换失败</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="audio-player" id="audioPlayer">
+        <div class="player-content">
+            <img class="player-cover" id="playerCover" src="" alt="封面">
+            <div class="player-info">
+                <div class="player-title" id="playerTitle">未播放</div>
+                <div class="player-artist" id="playerArtist">-</div>
+                <div class="player-progress" id="playerProgress">
+                    <div class="player-progress-fill" id="playerProgressFill"></div>
+                </div>
+                <div class="player-time">
+                    <span id="playerCurrentTime">0:00</span>
+                    <span id="playerDuration">0:00</span>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button class="player-btn" id="playerPlayBtn">
+                    <span class="material-icons-round">play_arrow</span>
+                </button>
+            </div>
+            <button class="player-close" id="playerClose">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+    </div>
+
+<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+// ===========================================================================
+// QMC Decoder – QQ Music encrypted audio decryption
+// ===========================================================================
+const QMCDecoder = (function() {
+    // QMC1 key table
+    const KEY_TABLE = [
+        0xc3,0x4a,0xd6,0xca,0x90,0x67,0xf7,0x52,0xd8,0xa1,0x66,0x62,0x9f,0x5b,0x09,0x00,
+        0xc3,0x5e,0x95,0x23,0x9f,0x13,0x11,0x7e,0xd8,0x92,0x3f,0xbc,0x90,0xbb,0x74,0x0e,
+        0xc3,0x47,0x74,0x3d,0x90,0xaa,0x3f,0x51,0xd8,0xf4,0x11,0x84,0x9f,0xde,0x95,0x1d,
+        0xc3,0xc6,0x09,0xd5,0x9f,0xfa,0x66,0xf9,0xd8,0xf0,0xf7,0xa0,0x90,0xa1,0xd6,0xf3,
+    ];
+
+    function qmc1GetMask(offset) {
+        let index = (offset % 0x7fff) & 0x7f;
+        index = index > 0x3f ? (0x80 - index) & 0x3f : index;
+        return KEY_TABLE[index];
+    }
+    function qmc1Decrypt(data) {
+        for (let i = 0; i < data.length; i++) data[i] ^= qmc1GetMask(i);
+    }
+
+    // TC-TEA (16 rounds, big-endian CBC)
+    const TEA_DELTA = 0x9e3779b9;
+    const TEA_ROUNDS = 16;
+    const SALT_LEN = 2;
+    const ZERO_LEN = 7;
+    const FIXED_PADDING_LEN = 1 + SALT_LEN + ZERO_LEN;
+
+    function add32(a, b) { return (a + b) >>> 0; }
+    function sub32(a, b) { return (a - b) >>> 0; }
+    function mul32(a, b) { return Math.imul(a, b) >>> 0; }
+    function readU32BE(buf, off) { return ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0; }
+    function writeU32BE(buf, off, v) { v >>>= 0; buf[off] = (v >>> 24) & 0xff; buf[off+1] = (v >>> 16) & 0xff; buf[off+2] = (v >>> 8) & 0xff; buf[off+3] = v & 0xff; }
+    function readU64BE(buf, off) { return { hi: readU32BE(buf, off), lo: readU32BE(buf, off + 4) }; }
+    function writeU64BE(buf, off, hi, lo) { writeU32BE(buf, off, hi); writeU32BE(buf, off + 4, lo); }
+    function xor64(a, b) { return { hi: (a.hi ^ b.hi) >>> 0, lo: (a.lo ^ b.lo) >>> 0 }; }
+    function ecbSingleRound(value, sum, k1, k2) {
+        const left = add32((value << 4) >>> 0, k1);
+        const right = add32(value >>> 5, k2);
+        return (left ^ add32(value, sum) ^ right) >>> 0;
+    }
+    function teaDecryptBlock(v0, v1, k) {
+        let y = v0 >>> 0, z = v1 >>> 0, sum = mul32(TEA_DELTA, TEA_ROUNDS);
+        for (let i = 0; i < TEA_ROUNDS; i++) {
+            z = sub32(z, ecbSingleRound(y, sum, k[2], k[3]));
+            y = sub32(y, ecbSingleRound(z, sum, k[0], k[1]));
+            sum = sub32(sum, TEA_DELTA);
+        }
+        return [y >>> 0, z >>> 0];
+    }
+    function parseTeaKey(key) {
+        if (key.length < 16) return null;
+        return [readU32BE(key, 0), readU32BE(key, 4), readU32BE(key, 8), readU32BE(key, 12)];
+    }
+    function teaDecrypt(ciphertext, key) {
+        const k = parseTeaKey(key);
+        if (!k) return null;
+        const inputLen = ciphertext.length;
+        if (inputLen < FIXED_PADDING_LEN || inputLen % 8 !== 0) return null;
+        const plain = new Uint8Array(inputLen);
+        let iv1 = { hi: 0, lo: 0 }, iv2 = { hi: 0, lo: 0 };
+        for (let i = 0; i < inputLen; i += 8) {
+            const cb = readU64BE(ciphertext, i);
+            const r = xor64(cb, iv2);
+            const db = teaDecryptBlock(r.hi, r.lo, k);
+            const pb = xor64({ hi: db[0], lo: db[1] }, iv1);
+            writeU64BE(plain, i, pb.hi, pb.lo);
+            iv1 = cb;
+            iv2 = { hi: db[0], lo: db[1] };
+        }
+        const padSize = plain[0] & 0b111;
+        const startLoc = 1 + padSize + SALT_LEN;
+        const endLoc = inputLen - ZERO_LEN;
+        for (let i = endLoc; i < inputLen; i++) { if (plain[i] !== 0) return null; }
+        return plain.slice(startLoc, endLoc);
+    }
+
+    // QMC2 – ekey parsing
+    const QMC2_ENCV2_PREFIX = 'QQMusic EncV2,Key:';
+    const QMC2_ENCV2_STAGE1_KEY = new TextEncoder().encode('386ZJY!@#*$%^&)(');
+    const QMC2_ENCV2_STAGE2_KEY = new TextEncoder().encode('**#!(#$%&^a1cZ,T');
+
+    function b64decode(s) { return Uint8Array.from(atob(s.replace(/\0/g, '')), c => c.charCodeAt(0)); }
+    function b64encode(buf) {
+        let s = '';
+        for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
+        return btoa(s);
+    }
+    function concatU8(a, b) { const r = new Uint8Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; }
+    function u8Equals(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+    function simpleMakeKey(seed, size) {
+        const r = new Uint8Array(size);
+        for (let i = 0; i < size; i++) r[i] = Math.floor(Math.abs(100 * Math.tan(seed + i * 0.1))) & 0xff;
+        return r;
+    }
+    function deriveTeaKey(ekeyHeader) {
+        const sk = simpleMakeKey(106, 8);
+        const tk = new Uint8Array(16);
+        for (let i = 0; i < 16; i += 2) { tk[i] = sk[i / 2]; tk[i + 1] = ekeyHeader[i / 2]; }
+        return tk;
+    }
+    function parseEkey(ekey) {
+        const ekeyDecoded = b64decode(ekey);
+        if (ekeyDecoded.length === 0) throw new Error('密钥太短');
+        let encV1Key = ekeyDecoded;
+        const prefix = new TextEncoder().encode(QMC2_ENCV2_PREFIX);
+        if (ekeyDecoded.length >= prefix.length && u8Equals(ekeyDecoded.subarray(0, prefix.length), prefix)) {
+            const encV2Blob = ekeyDecoded.subarray(prefix.length);
+            const stage1 = teaDecrypt(encV2Blob, QMC2_ENCV2_STAGE1_KEY);
+            if (!stage1) throw new Error('EncV2 第一阶段解密失败');
+            const stage2 = teaDecrypt(stage1, QMC2_ENCV2_STAGE2_KEY);
+            if (!stage2) throw new Error('EncV2 第二阶段解密失败');
+            encV1Key = b64decode(new TextDecoder().decode(stage2));
+        }
+        if (encV1Key.length < 8) throw new Error('密钥太短');
+        const header = encV1Key.subarray(0, 8);
+        const body = encV1Key.subarray(8);
+        if (body.length === 0) return new Uint8Array(header);
+        const teaKey = deriveTeaKey(header);
+        const decryptedBody = teaDecrypt(body, teaKey);
+        if (decryptedBody) return concatU8(header, decryptedBody);
+        return new Uint8Array(encV1Key);
+    }
+
+    // QMC2 Map cipher
+    const FIRST_SEGMENT_SIZE = 0x80;
+    const OTHER_SEGMENT_SIZE = 0x1400;
+
+    function scrambleByIndex(value, index) {
+        const rotation = ((index + 4) & 0b111) >>> 0;
+        return ((value << rotation) | (value >>> rotation)) & 0xff;
+    }
+    function mapL(key, offset) {
+        let off = offset;
+        if (off > 0x7fff) off %= 0x7fff;
+        const idx = (off * off + 71214) % key.length;
+        return scrambleByIndex(key[idx], idx);
+    }
+    function qmc2MapDecrypt(key, offset, buf) {
+        for (let i = 0; i < buf.length; i++) buf[i] ^= mapL(key, offset + i);
+    }
+
+    // QMC2 RC4 cipher
+    function rc4CalcHashBase(data) {
+        let hash = 1;
+        for (const byte of data) {
+            const val = byte >>> 0;
+            if (val === 0) continue;
+            const next = Math.imul(hash, val) >>> 0;
+            if (next === 0 || next <= hash) break;
+            hash = next;
+        }
+        return hash >>> 0;
+    }
+    function rc4InitSBox(key) {
+        const n = key.length;
+        let s;
+        if (n > 256) { s = Array.from({ length: 256 }, (_, i) => i); for (let i = 0; i < n - 256; i++) s.push(i % 256); }
+        else { s = Array.from({ length: n }, (_, i) => i); }
+        let j = 0;
+        for (let i = 0; i < n; i++) { j = (j + s[i] + key[i]) % n; [s[i], s[j]] = [s[j], s[i]]; }
+        return s;
+    }
+    function rc4CalcSegmentKey(hash, id, seed) {
+        const divisor = (id + 1) * seed;
+        if (divisor === 0) return 0;
+        const key = hash / divisor * 100.0;
+        return isFinite(key) ? Math.floor(key) : 0;
+    }
+    function rc4Derive(n, s, j, k) {
+        j.val = (j.val + 1) % n;
+        k.val = (s[j.val] + k.val) % n;
+        [s[j.val], s[k.val]] = [s[k.val], s[j.val]];
+        return s[(s[j.val] + s[k.val]) % n];
+    }
+    function rc4EncodeFirstSegment(rc4Key, hash, offset, buf) {
+        const n = rc4Key.length;
+        for (let i = 0; i < buf.length; i++) {
+            buf[i] ^= rc4Key[rc4CalcSegmentKey(hash, offset + i, rc4Key[(offset + i) % n]) % n];
+        }
+    }
+    function rc4EncodeOtherSegment(rc4Key, hash, sBox, offset, buf) {
+        const segId = Math.floor(offset / OTHER_SEGMENT_SIZE);
+        let discardCount = rc4CalcSegmentKey(hash, segId, rc4Key[segId & 0x1ff]) & 0x1ff;
+        discardCount += offset % OTHER_SEGMENT_SIZE;
+        const n = rc4Key.length;
+        const s = sBox.slice();
+        const j = { val: 0 }, k = { val: 0 };
+        for (let i = 0; i < discardCount; i++) rc4Derive(n, s, j, k);
+        for (let i = 0; i < buf.length; i++) buf[i] ^= rc4Derive(n, s, j, k);
+    }
+    function qmc2Rc4Decrypt(rc4Key, hash, sBox, offset, buf) {
+        let off = offset, remaining = buf.length, pos = 0;
+        if (off < FIRST_SEGMENT_SIZE) {
+            const len = Math.min(remaining, FIRST_SEGMENT_SIZE - off);
+            rc4EncodeFirstSegment(rc4Key, hash, off, buf.subarray(pos, pos + len));
+            pos += len; remaining -= len; off += len;
+        }
+        const toAlign = off % OTHER_SEGMENT_SIZE;
+        if (toAlign !== 0) {
+            const len = Math.min(remaining, OTHER_SEGMENT_SIZE - toAlign);
+            rc4EncodeOtherSegment(rc4Key, hash, sBox, off, buf.subarray(pos, pos + len));
+            pos += len; remaining -= len; off += len;
+        }
+        while (remaining > OTHER_SEGMENT_SIZE) {
+            rc4EncodeOtherSegment(rc4Key, hash, sBox, off, buf.subarray(pos, pos + OTHER_SEGMENT_SIZE));
+            pos += OTHER_SEGMENT_SIZE; remaining -= OTHER_SEGMENT_SIZE; off += OTHER_SEGMENT_SIZE;
+        }
+        if (remaining > 0) rc4EncodeOtherSegment(rc4Key, hash, sBox, off, buf.subarray(pos, pos + remaining));
+    }
+
+    // Footer detection
+    function readU16LE(buf, off) { return buf[off] | (buf[off + 1] << 8); }
+    function readU32LE_qmc(buf, off) { return buf[off] | (buf[off + 1] << 8) | (buf[off + 2] << 16) | (buf[off + 3] << 24); }
+    function readU32BE_qmc(buf, off) { return ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0; }
+    function u8IndexOf(a, val) { for (let i = 0; i < a.length; i++) if (a[i] === val) return i; return -1; }
+    function readUtf16LeString(data, offset, maxLen) {
+        let r = '';
+        const end = Math.min(offset + maxLen, data.length);
+        for (let i = offset; i + 1 < end; i += 2) { const c = readU16LE(data, i); if (c === 0) break; r += String.fromCharCode(c); }
+        return r;
+    }
+    function detectFooter(data) {
+        if (data.length < 8) return { type: 'Unknown' };
+        const last4 = readU32LE_qmc(data, data.length - 4);
+        if (data.length >= 16) {
+            const m = data.subarray(data.length - 8);
+            if (m[0]===0x6d && m[1]===0x75 && m[2]===0x73 && m[3]===0x69 && m[4]===0x63 && m[5]===0x65 && m[6]===0x78 && m[7]===0x00) {
+                const version = readU32LE_qmc(data, data.length - 12);
+                const footerSize = readU32LE_qmc(data, data.length - 16);
+                const metaSize = footerSize - 16;
+                if (version === 1 && metaSize > 0 && metaSize <= data.length - 16) {
+                    const fs = data.length - footerSize;
+                    const songId = readU32LE_qmc(data, fs);
+                    const mid = readUtf16LeString(data, fs + 0x0c, 60);
+                    const filename = readUtf16LeString(data, fs + 0x48, 68);
+                    return { type: 'Musicex', songId, mid, filename };
+                }
+            }
+        }
+        if (last4 === 0x67615451) {
+            if (data.length >= 12) {
+                const metaSizeBE = readU32BE_qmc(data, data.length - 8);
+                const metaEnd = data.length - 8;
+                const metaStart = Math.max(0, metaEnd - metaSizeBE);
+                const meta = data.subarray(metaStart, metaEnd);
+                const commaPos = u8IndexOf(meta, 44);
+                if (commaPos !== -1) {
+                    const ekey = new TextDecoder().decode(meta.subarray(0, commaPos));
+                    const rest = meta.subarray(commaPos + 1);
+                    const comma2Pos = u8IndexOf(rest, 44);
+                    if (comma2Pos !== -1) {
+                        const songId = new TextDecoder().decode(rest.subarray(0, comma2Pos));
+                        return { type: 'QTag', ekey, songId };
+                    }
+                }
+            }
+        }
+        if (last4 > 0 && last4 <= 0x400) return { type: 'V1', keySize: last4 };
+        return { type: 'Unknown' };
+    }
+
+    // Format map
+    const FORMATS = {
+        qmc0:{type:'qmc1',ext:'mp3'}, qmc2:{type:'qmc1',ext:'ogg'}, qmc3:{type:'qmc1',ext:'mp3'},
+        qmcflac:{type:'qmc1',ext:'flac'}, qmcogg:{type:'qmc1',ext:'ogg'},
+        mgg:{type:'qmc2',ext:'ogg'}, mgg0:{type:'qmc2',ext:'ogg'}, mgg1:{type:'qmc2',ext:'ogg'},
+        mggl:{type:'qmc2',ext:'ogg'},
+        mflac:{type:'qmc2',ext:'flac'}, mflac0:{type:'qmc2',ext:'flac'}, mflach:{type:'qmc2',ext:'flac'},
+    };
+    function getFormatInfo(ext) { return FORMATS[ext.toLowerCase()] || null; }
+    function getExt(filename) { const i = filename.lastIndexOf('.'); return i >= 0 ? filename.slice(i + 1) : ''; }
+    function getBaseName(filename) { const i = filename.lastIndexOf('.'); return i >= 0 ? filename.slice(0, i) : filename; }
+
+    // Resolve ekey from footer
+    function resolveEkey(data, footer, userEkey) {
+        switch (footer.type) {
+            case 'QTag': {
+                const metaSizeBE = readU32BE_qmc(data, data.length - 8);
+                return { ekeyStr: footer.ekey, audioLen: data.length - 8 - metaSizeBE };
+            }
+            case 'V1': {
+                const keyStart = data.length - 4 - footer.keySize;
+                const keyBytes = data.subarray(keyStart, data.length - 4);
+                return { ekeyStr: b64encode(keyBytes), audioLen: keyStart };
+            }
+            case 'Musicex': {
+                let audioLen = data.length;
+                if (data.length >= 16) {
+                    const m = data.subarray(data.length - 8);
+                    if (m[0]===0x6d && m[1]===0x75 && m[2]===0x73 && m[3]===0x69 && m[4]===0x63 && m[5]===0x65 && m[6]===0x78 && m[7]===0x00) {
+                        audioLen = data.length - readU32LE_qmc(data, data.length - 16);
+                    }
+                }
+                if (userEkey) return { ekeyStr: userEkey, audioLen };
+                throw new Error(`此文件使用 musicex 格式（songId=${footer.songId}），未嵌入 ekey，请手动输入。`);
+            }
+            default:
+                if (userEkey) return { ekeyStr: userEkey, audioLen: data.length };
+                throw new Error('无法检测文件尾部格式，也未提供 ekey。');
+        }
+    }
+
+    // Main decrypt
+    async function parseQMC(arrayBuffer, ext, ekey, onProgress) {
+        const data = new Uint8Array(arrayBuffer);
+        if (onProgress) onProgress(0.1);
+        const fmt = getFormatInfo(ext);
+        if (!fmt) throw new Error('不支持的格式: .' + ext);
+        if (onProgress) onProgress(0.2);
+        const footer = detectFooter(data);
+        if (fmt.type === 'qmc1') {
+            let decryptedLen = data.length;
+            if (footer.type === 'V1') decryptedLen = data.length - 4 - footer.keySize;
+            const encrypted = data.subarray(0, decryptedLen);
+            const decrypted = new Uint8Array(encrypted);
+            if (onProgress) onProgress(0.5);
+            qmc1Decrypt(decrypted);
+            if (onProgress) onProgress(0.9);
+            return { audioData: decrypted, format: { ext: fmt.ext, mime: getMimeFromExt(fmt.ext) }, footer, ekeyNeeded: false };
+        }
+        if (fmt.type === 'qmc2') {
+            const { ekeyStr, audioLen } = resolveEkey(data, footer, ekey);
+            if (onProgress) onProgress(0.3);
+            const encrypted = data.subarray(0, audioLen);
+            const decrypted = new Uint8Array(encrypted);
+            const qmc2Key = parseEkey(ekeyStr);
+            if (onProgress) onProgress(0.5);
+            if (qmc2Key.length > 300) {
+                const hash = rc4CalcHashBase(qmc2Key);
+                const sBox = rc4InitSBox(qmc2Key);
+                qmc2Rc4Decrypt(qmc2Key, hash, sBox, 0, decrypted);
+            } else {
+                qmc2MapDecrypt(qmc2Key, 0, decrypted);
+            }
+            if (onProgress) onProgress(0.9);
+            return { audioData: decrypted, format: { ext: fmt.ext, mime: getMimeFromExt(fmt.ext) }, footer, ekeyNeeded: false };
+        }
+        throw new Error('未知格式类型');
+    }
+
+    function getMimeFromExt(ext) {
+        const mimes = { mp3: 'audio/mpeg', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4' };
+        return mimes[ext] || 'audio/mpeg';
+    }
+
+    function detectQMCType(data, ext) {
+        const fmt = getFormatInfo(ext);
+        if (!fmt) return null;
+        const footer = detectFooter(data);
+        return { format: fmt, footer, needsEkey: footer.type === 'Musicex' };
+    }
+
+    return { parse: parseQMC, detectType: detectQMCType, getFormatInfo, getExt, FORMATS };
+})();
+
+const NCMDecrypt = (function() {
+    const coreKey = new Uint8Array([0x68,0x7A,0x48,0x52,0x41,0x6D,0x73,0x6F,0x35,0x6B,0x49,0x6E,0x62,0x61,0x78,0x57]);
+    const metaKey = new Uint8Array([0x23,0x31,0x34,0x6C,0x6A,0x6B,0x5F,0x21,0x5C,0x5D,0x26,0x30,0x55,0x3C,0x27,0x28]);
+    const magicHeader = new Uint8Array([0x43,0x54,0x45,0x4E,0x46,0x44,0x41,0x4D]);
+    const sBox = new Uint8Array([0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16]);
+    const invSBox = new Uint8Array([0x52,0x09,0x6a,0xd5,0x30,0x36,0xa5,0x38,0xbf,0x40,0xa3,0x9e,0x81,0xf3,0xd7,0xfb,0x7c,0xe3,0x39,0x82,0x9b,0x2f,0xff,0x87,0x34,0x8e,0x43,0x44,0xc4,0xde,0xe9,0xcb,0x54,0x7b,0x94,0x32,0xa6,0xc2,0x23,0x3d,0xee,0x4c,0x95,0x0b,0x42,0xfa,0xc3,0x4e,0x08,0x2e,0xa1,0x66,0x28,0xd9,0x24,0xb2,0x76,0x5b,0xa2,0x49,0x6d,0x8b,0xd1,0x25,0x72,0xf8,0xf6,0x64,0x86,0x68,0x98,0x16,0xd4,0xa4,0x5c,0xcc,0x5d,0x65,0xb6,0x92,0x6c,0x70,0x48,0x50,0xfd,0xed,0xb9,0xda,0x5e,0x15,0x46,0x57,0xa7,0x8d,0x9d,0x84,0x90,0xd8,0xab,0x00,0x8c,0xbc,0xd3,0x0a,0xf7,0xe4,0x58,0x05,0xb8,0xb3,0x45,0x06,0xd0,0x2c,0x1e,0x8f,0xca,0x3f,0x0f,0x02,0xc1,0xaf,0xbd,0x03,0x01,0x13,0x8a,0x6b,0x3a,0x91,0x11,0x41,0x4f,0x67,0xdc,0xea,0x97,0xf2,0xcf,0xce,0xf0,0xb4,0xe6,0x73,0x96,0xac,0x74,0x22,0xe7,0xad,0x35,0x85,0xe2,0xf9,0x37,0xe8,0x1c,0x75,0xdf,0x6e,0x47,0xf1,0x1a,0x71,0x1d,0x29,0xc5,0x89,0x6f,0xb7,0x62,0x0e,0xaa,0x18,0xbe,0x1b,0xfc,0x56,0x3e,0x4b,0xc6,0xd2,0x79,0x20,0x9a,0xdb,0xc0,0xfe,0x78,0xcd,0x5a,0xf4,0x1f,0xdd,0xa8,0x33,0x88,0x07,0xc7,0x31,0xb1,0x12,0x10,0x59,0x27,0x80,0xec,0x5f,0x60,0x51,0x7f,0xa9,0x19,0xb5,0x4a,0x0d,0x2d,0xe5,0x7a,0x9f,0x93,0xc9,0x9c,0xef,0xa0,0xe0,0x3b,0x4d,0xae,0x2a,0xf5,0xb0,0xc8,0xeb,0xbb,0x3c,0x83,0x53,0x99,0x61,0x17,0x2b,0x04,0x7e,0xba,0x77,0xd6,0x26,0xe1,0x69,0x14,0x63,0x55,0x21,0x0c,0x7d]);
+    const rcon = new Uint8Array([0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36]);
+    
+    function xorBytes(data, value) {
+        const result = new Uint8Array(data.length);
+        for (let i = 0; i < data.length; i++) result[i] = data[i] ^ value;
+        return result;
+    }
+    function subWord(word) { return new Uint8Array([sBox[word[0]], sBox[word[1]], sBox[word[2]], sBox[word[3]]]); }
+    function rotWord(word) { return new Uint8Array([word[1], word[2], word[3], word[0]]); }
+    function keyExpansion(key) {
+        const Nk = 4, Nb = 4, Nr = 10;
+        const expandedKey = new Uint8Array(4 * Nb * (Nr + 1));
+        for (let i = 0; i < 4 * Nk; i++) expandedKey[i] = key[i];
+        for (let i = Nk; i < Nb * (Nr + 1); i++) {
+            const temp = new Uint8Array([expandedKey[(i-1)*4], expandedKey[(i-1)*4+1], expandedKey[(i-1)*4+2], expandedKey[(i-1)*4+3]]);
+            if (i % Nk === 0) {
+                const rotated = rotWord(temp), substituted = subWord(rotated);
+                temp[0] = substituted[0] ^ rcon[i/Nk]; temp[1] = substituted[1]; temp[2] = substituted[2]; temp[3] = substituted[3];
+            }
+            expandedKey[i*4] = expandedKey[(i-Nk)*4] ^ temp[0];
+            expandedKey[i*4+1] = expandedKey[(i-Nk)*4+1] ^ temp[1];
+            expandedKey[i*4+2] = expandedKey[(i-Nk)*4+2] ^ temp[2];
+            expandedKey[i*4+3] = expandedKey[(i-Nk)*4+3] ^ temp[3];
+        }
+        return expandedKey;
+    }
+    function addRoundKey(state, roundKey) { for (let i = 0; i < 16; i++) state[i] ^= roundKey[i]; }
+    function invSubBytes(state) { for (let i = 0; i < 16; i++) state[i] = invSBox[state[i]]; }
+    function invShiftRows(state) {
+        const temp = new Uint8Array(16);
+        temp[0]=state[0]; temp[1]=state[13]; temp[2]=state[10]; temp[3]=state[7];
+        temp[4]=state[4]; temp[5]=state[1]; temp[6]=state[14]; temp[7]=state[11];
+        temp[8]=state[8]; temp[9]=state[5]; temp[10]=state[2]; temp[11]=state[15];
+        temp[12]=state[12]; temp[13]=state[9]; temp[14]=state[6]; temp[15]=state[3];
+        for (let i = 0; i < 16; i++) state[i] = temp[i];
+    }
+    function gmul(a, b) { let p = 0; for (let i = 0; i < 8; i++) { if (b & 1) p ^= a; const hiBitSet = a & 0x80; a = (a << 1) & 0xFF; if (hiBitSet) a ^= 0x1b; b >>= 1; } return p; }
+    function invMixColumns(state) {
+        const temp = new Uint8Array(16);
+        for (let c = 0; c < 4; c++) {
+            const i = c * 4;
+            temp[i] = gmul(state[i],14) ^ gmul(state[i+1],11) ^ gmul(state[i+2],13) ^ gmul(state[i+3],9);
+            temp[i+1] = gmul(state[i],9) ^ gmul(state[i+1],14) ^ gmul(state[i+2],11) ^ gmul(state[i+3],13);
+            temp[i+2] = gmul(state[i],13) ^ gmul(state[i+1],9) ^ gmul(state[i+2],14) ^ gmul(state[i+3],11);
+            temp[i+3] = gmul(state[i],11) ^ gmul(state[i+1],13) ^ gmul(state[i+2],9) ^ gmul(state[i+3],14);
+        }
+        for (let i = 0; i < 16; i++) state[i] = temp[i];
+    }
+    function aesDecryptBlock(block, expandedKey) {
+        const state = new Uint8Array(block), Nr = 10;
+        addRoundKey(state, expandedKey.slice(Nr*16, (Nr+1)*16));
+        for (let round = Nr - 1; round >= 1; round--) {
+            invShiftRows(state); invSubBytes(state); addRoundKey(state, expandedKey.slice(round*16, (round+1)*16)); invMixColumns(state);
+        }
+        invShiftRows(state); invSubBytes(state); addRoundKey(state, expandedKey.slice(0, 16));
+        return state;
+    }
+    function aesDecryptECB(encryptedData, key) {
+        const expandedKey = keyExpansion(key);
+        const numBlocks = encryptedData.length / 16;
+        const decrypted = new Uint8Array(encryptedData.length);
+        for (let i = 0; i < numBlocks; i++) {
+            const block = encryptedData.slice(i*16, (i+1)*16);
+            const decryptedBlock = aesDecryptBlock(block, expandedKey);
+            decrypted.set(decryptedBlock, i*16);
+        }
+        return decrypted;
+    }
+    function removePKCS7Padding(data) {
+        const paddingLength = data[data.length - 1];
+        if (paddingLength > 0 && paddingLength <= 16) {
+            let valid = true;
+            for (let i = 1; i <= paddingLength; i++) { if (data[data.length - i] !== paddingLength) { valid = false; break; } }
+            if (valid) return data.slice(0, data.length - paddingLength);
+        }
+        return data;
+    }
+    function readUint32LE(data, offset) { return data[offset] | (data[offset+1] << 8) | (data[offset+2] << 16) | (data[offset+3] << 24); }
+    class CR4 {
+        constructor() { this.box = new Uint8Array(256); }
+        KSA(key) {
+            const len = key.length;
+            for (let i = 0; i < 256; i++) this.box[i] = i;
+            for (let i = 0, j = 0; i < 256; i++) { j = (j + this.box[i] + key[i % len]) & 0xff; [this.box[i], this.box[j]] = [this.box[j], this.box[i]]; }
+        }
+        PRGA(data, length) {
+            for (let k = 0; k < length; k++) { const i = (k + 1) & 0xff; const j = (this.box[i] + i) & 0xff; data[k] ^= this.box[(this.box[i] + this.box[j]) & 0xff]; }
+            return data;
+        }
+    }
+    function detectAudioFormat(data) {
+        if (data[0] === 0x49 && data[1] === 0x44 && data[2] === 0x33) return { ext: 'mp3', mime: 'audio/mpeg' };
+        if (data[0] === 0xFF && (data[1] & 0xE0) === 0xE0) return { ext: 'mp3', mime: 'audio/mpeg' };
+        if (data[0] === 0x66 && data[1] === 0x4C && data[2] === 0x61 && data[3] === 0x43) return { ext: 'flac', mime: 'audio/flac' };
+        if (data.length > 10 && data[4] === 0x66 && data[5] === 0x74 && data[6] === 0x79 && data[7] === 0x70) {
+            if (data[8] === 0x4D && data[9] === 0x34 && data[10] === 0x41) return { ext: 'm4a', mime: 'audio/mp4' };
+            return { ext: 'mp4', mime: 'audio/mp4' };
+        }
+        if (data[0] === 0x4F && data[1] === 0x67 && data[2] === 0x67 && data[3] === 0x53) return { ext: 'ogg', mime: 'audio/ogg' };
+        return { ext: 'mp3', mime: 'audio/mpeg' };
+    }
+    function base64ToUint8Array(base64) {
+        const binaryString = atob(base64);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+        return bytes;
+    }
+    async function parseNCM(arrayBuffer, onProgress) {
+        const data = new Uint8Array(arrayBuffer);
+        let offset = 0;
+        if (data.length < 10) throw new Error('文件太小，不是有效的 NCM 文件');
+        for (let i = 0; i < 8; i++) { if (data[i] !== magicHeader[i]) throw new Error('不是有效的 NCM 文件格式'); }
+        offset = 8;
+        if (data[8] !== 0x01 || data[9] !== 0x70) throw new Error('不是有效的 NCM 文件格式（版本号错误）');
+        offset = 10;
+        if (offset + 4 > data.length) throw new Error('文件格式错误');
+        const keyDataLength = readUint32LE(data, offset); offset += 4;
+        if (offset + keyDataLength > data.length) throw new Error('文件格式错误：密钥数据不完整');
+        const encryptedKeyData = data.slice(offset, offset + keyDataLength); offset += keyDataLength;
+        const xoredKeyData = xorBytes(encryptedKeyData, 0x64);
+        const decryptedKeyData = aesDecryptECB(xoredKeyData, coreKey);
+        const keyData = removePKCS7Padding(decryptedKeyData);
+        const keyString = new TextDecoder('utf-8').decode(keyData.slice(17));
+        const audioKey = new TextEncoder().encode(keyString);
+        if (onProgress) onProgress(0.2);
+        if (offset + 4 > data.length) throw new Error('文件格式错误');
+        const metaDataLength = readUint32LE(data, offset); offset += 4;
+        let metadata = null;
+        if (metaDataLength > 0) {
+            if (offset + metaDataLength > data.length) throw new Error('文件格式错误：元数据不完整');
+            const encryptedMetaData = data.slice(offset, offset + metaDataLength); offset += metaDataLength;
+            const xoredMetaData = xorBytes(encryptedMetaData, 0x63);
+            const base64String = new TextDecoder('utf-8').decode(xoredMetaData.slice(22));
+            try {
+                const metaBytes = base64ToUint8Array(base64String);
+                const decryptedMeta = aesDecryptECB(metaBytes, metaKey);
+                const metaData = removePKCS7Padding(decryptedMeta);
+                const metaString = new TextDecoder('utf-8').decode(metaData.slice(6));
+                metadata = JSON.parse(metaString);
+            } catch (e) { console.warn('元数据解析失败:', e); }
+        }
+        if (onProgress) onProgress(0.4);
+        offset += 9;
+        if (offset + 4 > data.length) throw new Error('文件格式错误');
+        const imageSize = readUint32LE(data, offset); offset += 4;
+        let coverImage = null;
+        if (imageSize > 0) {
+            if (offset + imageSize > data.length) throw new Error('文件格式错误：封面数据不完整');
+            coverImage = data.slice(offset, offset + imageSize); offset += imageSize;
+        }
+        if (onProgress) onProgress(0.5);
+        const audioData = data.slice(offset);
+        const cr4 = new CR4();
+        cr4.KSA(audioKey);
+        const decryptedAudio = cr4.PRGA(new Uint8Array(audioData), audioData.length);
+        if (onProgress) onProgress(0.9);
+        const format = detectAudioFormat(decryptedAudio);
+        let songName = 'Unknown', artist = 'Unknown', album = 'Unknown';
+        if (metadata) {
+            if (metadata.musicName) songName = metadata.musicName;
+            if (metadata.artist && metadata.artist.length > 0) artist = metadata.artist.map(a => a[0]).join(', ');
+            if (metadata.album) album = metadata.album;
+        }
+        return { audioData: decryptedAudio, format: format, metadata: metadata, image: coverImage, imageMime: coverImage ? (coverImage[0] === 0xFF && coverImage[1] === 0xD8 ? 'image/jpeg' : 'image/png') : null, songName: songName, artist: artist, album: album };
+    }
+    return { parse: parseNCM, detectFormat: detectAudioFormat };
+})();
+
+const ID3Writer = (function() {
+    function encodeSize(size) { const bytes = new Uint8Array(4); bytes[0] = (size >> 21) & 0x7F; bytes[1] = (size >> 14) & 0x7F; bytes[2] = (size >> 7) & 0x7F; bytes[3] = size & 0x7F; return bytes; }
+    function stringToBytes(str, encoding) {
+        if (encoding === 0x01) {
+            const utf16 = []; utf16.push(0xFE, 0xFF);
+            for (let i = 0; i < str.length; i++) { const code = str.charCodeAt(i); utf16.push((code >> 8) & 0xFF); utf16.push(code & 0xFF); }
+            return new Uint8Array(utf16);
+        } else { return new TextEncoder().encode(str); }
+    }
+    function createTextFrame(identifier, text) {
+        const textBytes = stringToBytes(text, 0x01);
+        const frameData = new Uint8Array(1 + textBytes.length); frameData[0] = 0x01; frameData.set(textBytes, 1);
+        const frame = new Uint8Array(10 + frameData.length);
+        const idBytes = new TextEncoder().encode(identifier); frame.set(idBytes, 0);
+        const sizeBytes = new Uint8Array(4); sizeBytes[0] = (frameData.length >> 24) & 0xFF; sizeBytes[1] = (frameData.length >> 16) & 0xFF; sizeBytes[2] = (frameData.length >> 8) & 0xFF; sizeBytes[3] = frameData.length & 0xFF;
+        frame.set(sizeBytes, 4); frame.set(frameData, 10);
+        return frame;
+    }
+    function createAPICFrame(imageBuffer, mimeType, pictureType, description) {
+        mimeType = mimeType || 'image/jpeg'; pictureType = pictureType || 0x03; description = description || '';
+        const mimeBytes = new TextEncoder().encode(mimeType);
+        // ID3v2.3 中 encoding=0x00(ISO-8859-1) 的描述必须以一个 0x00 结尾，
+        // 否则播放器会把图片数据的前几个字节当成描述读掉，导致封面错位/丢失。
+        const descBytes = stringToBytes(description, 0x00);
+        const frameData = new Uint8Array(1 + mimeBytes.length + 1 + 1 + descBytes.length + 1 + imageBuffer.length);
+        let offset = 0;
+        frameData[offset++] = 0x00;
+        frameData.set(mimeBytes, offset); offset += mimeBytes.length;
+        frameData[offset++] = 0x00;
+        frameData[offset++] = pictureType;
+        frameData.set(descBytes, offset); offset += descBytes.length;
+        frameData[offset++] = 0x00; // description 终止符
+        frameData.set(imageBuffer, offset);
+        const frame = new Uint8Array(10 + frameData.length);
+        const idBytes = new TextEncoder().encode('APIC'); frame.set(idBytes, 0);
+        const sizeBytes = new Uint8Array(4); sizeBytes[0] = (frameData.length >> 24) & 0xFF; sizeBytes[1] = (frameData.length >> 16) & 0xFF; sizeBytes[2] = (frameData.length >> 8) & 0xFF; sizeBytes[3] = frameData.length & 0xFF;
+        frame.set(sizeBytes, 4); frame.set(frameData, 10);
+        return frame;
+    }
+    function getMimeType(buffer) {
+        if (buffer.length > 3 && buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF) return 'image/jpeg';
+        if (buffer.length > 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47) return 'image/png';
+        return 'image/jpeg';
+    }
+    // 剥掉音频数据开头已有的 ID3v2 标签，避免与新写入的标签叠加成双标签，
+    // 否则部分播放器会读到旧标签导致元数据错乱。size 为 synchsafe 编码。
+    function stripLeadingID3v2(data) {
+        while (data.length >= 10 && data[0] === 0x49 && data[1] === 0x44 && data[2] === 0x33) {
+            const size = ((data[6] & 0x7F) << 21) | ((data[7] & 0x7F) << 14) | ((data[8] & 0x7F) << 7) | (data[9] & 0x7F);
+            let total = 10 + size;
+            if (data[5] & 0x10) total += 10; // footer present
+            if (total > data.length) break;  // 尺寸异常，当作无标签处理
+            data = data.subarray(total);
+        }
+        return data;
+    }
+    function write(tags, audioData) {
+        audioData = stripLeadingID3v2(audioData);
+        const frames = [];
+        if (tags.title) frames.push(createTextFrame('TIT2', tags.title));
+        if (tags.artist) frames.push(createTextFrame('TPE1', tags.artist));
+        if (tags.album) frames.push(createTextFrame('TALB', tags.album));
+        if (tags.year) frames.push(createTextFrame('TYER', tags.year.toString()));
+        if (tags.genre) frames.push(createTextFrame('TCON', tags.genre));
+        if (tags.image && tags.image.imageBuffer) {
+            const mimeType = tags.image.mime || getMimeType(tags.image.imageBuffer);
+            const pictureType = tags.image.type && tags.image.type.id !== undefined ? tags.image.type.id : 0x03;
+            const description = tags.image.description || '';
+            frames.push(createAPICFrame(tags.image.imageBuffer, mimeType, pictureType, description));
+        }
+        const framesData = new Uint8Array(frames.reduce((sum, f) => sum + f.length, 0));
+        let offset = 0;
+        for (const frame of frames) { framesData.set(frame, offset); offset += frame.length; }
+        const header = new Uint8Array(10);
+        header[0] = 0x49; header[1] = 0x44; header[2] = 0x33;
+        header[3] = 0x03; header[4] = 0x00; header[5] = 0x00;
+        header.set(encodeSize(framesData.length), 6);
+        const result = new Uint8Array(10 + framesData.length + audioData.length);
+        result.set(header, 0); result.set(framesData, 10); result.set(audioData, 10 + framesData.length);
+        return result;
+    }
+    return { write: write };
+})();
+
+(function() {
+    const NCM_EXTS = ['.ncm'];
+    const QMC_EXTS = ['.qmc0','.qmc2','.qmc3','.qmcflac','.qmcogg','.mgg','.mgg0','.mgg1','.mggl','.mflac','.mflac0','.mflach'];
+    
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const convertBtn = document.getElementById('convertBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const totalCount = document.getElementById('totalCount');
+    const successCount = document.getElementById('successCount');
+    const failCount = document.getElementById('failCount');
+    const appTitle = document.getElementById('appTitle');
+    const appSubtitle = document.getElementById('appSubtitle');
+    const appIcon = document.getElementById('appIcon');
+    const dropZoneText = document.getElementById('dropZoneText');
+    const dropZoneHint = document.getElementById('dropZoneHint');
+    const ekeySection = document.getElementById('ekeySection');
+    const ekeyInput = document.getElementById('ekeyInput');
+    const showEkey = document.getElementById('showEkey');
+    
+    let currentMode = 'ncm';
+    let files = [];
+    let stats = { total: 0, success: 0, fail: 0 };
+    let pendingMusicexCount = 0;
+    
+    const tabItems = document.querySelectorAll('.tab-item');
+    
+    function switchMode(mode) {
+        currentMode = mode;
+        tabItems.forEach(t => t.classList.toggle('active', t.dataset.tab === mode));
+        clearAll();
+        if (mode === 'ncm') {
+            appTitle.textContent = 'NCM 转 MP3';
+            appSubtitle.textContent = '网易云音乐 NCM 格式解密转换工具（纯浏览器端）';
+            appIcon.textContent = 'cloud_download';
+            dropZoneText.textContent = '拖拽 NCM 文件到这里，或点击选择';
+            dropZoneHint.textContent = '支持批量转换，所有操作在本地完成';
+            fileInput.accept = '.ncm';
+        } else {
+            appTitle.textContent = 'QQ音乐 解密';
+            appSubtitle.textContent = 'QQ音乐加密音频解密工具（支持 qmc/mgg/mflac 格式）';
+            appIcon.textContent = 'headphones';
+            dropZoneText.textContent = '拖拽 QQ 音乐加密文件到这里，或点击选择';
+            dropZoneHint.textContent = '支持 .qmc0 .qmc3 .qmcflac .mgg .mflac 等格式';
+            fileInput.accept = QMC_EXTS.join(',');
+        }
+        ekeySection.classList.remove('visible');
+    }
+    
+    tabItems.forEach(t => t.addEventListener('click', () => switchMode(t.dataset.tab)));
+    
+    showEkey.addEventListener('change', () => { ekeyInput.type = showEkey.checked ? 'text' : 'password'; });
+    
+    function updateStats() {
+        totalCount.textContent = stats.total;
+        successCount.textContent = stats.success;
+        failCount.textContent = stats.fail;
+    }
+    
+    function updateButtons() {
+        convertBtn.disabled = files.length === 0;
+        clearBtn.disabled = files.length === 0;
+        downloadAllBtn.disabled = stats.success === 0;
+    }
+    
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    
+    function sanitizeFileName(name) {
+        return name.replace(/[<>:"/\\|?*]/g, '_');
+    }
+    
+    function getExtLower(filename) {
+        const i = filename.lastIndexOf('.');
+        return i >= 0 ? filename.slice(i).toLowerCase() : '';
+    }
+    
+    function isNCMFile(filename) {
+        return getExtLower(filename) === '.ncm';
+    }
+    
+    function isQMCFile(filename) {
+        return QMC_EXTS.includes(getExtLower(filename));
+    }
+    
+    function isAcceptedFile(filename) {
+        if (currentMode === 'ncm') return isNCMFile(filename);
+        return isQMCFile(filename);
+    }
+    
+    async function addFiles(fileArray) {
+        for (const file of fileArray) {
+            if (isAcceptedFile(file.name)) {
+                const id = Date.now() + Math.random();
+                const fileType = isNCMFile(file.name) ? 'ncm' : 'qmc';
+                const ext = getExtLower(file.name).slice(1);
+                const fileObj = {
+                    id: id,
+                    file: file,
+                    type: fileType,
+                    ext: ext,
+                    status: 'pending',
+                    result: null,
+                    error: null,
+                    needsEkey: false,
+                    footerInfo: null
+                };
+                if (fileType === 'qmc') {
+                    try {
+                        const arrayBuffer = await file.arrayBuffer();
+                        const data = new Uint8Array(arrayBuffer);
+                        const detection = QMCDecoder.detectType(data, ext);
+                        if (detection && detection.needsEkey) {
+                            fileObj.needsEkey = true;
+                            pendingMusicexCount++;
+                        }
+                        fileObj.footerInfo = detection;
+                    } catch (e) {
+                        console.warn('QMC 文件检测失败:', e);
+                    }
+                }
+                files.push(fileObj);
+                stats.total++;
+                renderFileItem({
+                    id: id,
+                    name: file.name,
+                    size: file.size,
+                    status: 'pending',
+                    type: fileType
+                });
+            }
+        }
+        updateStats();
+        updateButtons();
+        if (currentMode === 'qmc') checkForMusicexFiles();
+    }
+    
+    function renderFileItem(item) {
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        div.id = 'file-' + item.id;
+        const typeTag = item.type === 'ncm' ? 'NCM' : 'QMC';
+        div.innerHTML = `
+            <img class="file-cover" id="cover-${item.id}" alt="封面">
+            <div class="file-icon"><span class="material-icons-round">${item.type === 'ncm' ? 'audio_file' : 'headphones'}</span></div>
+            <div class="file-info">
+                <div class="file-name" title="${item.name}">${item.name}</div>
+                <div class="file-status">${formatFileSize(item.size)} · ${typeTag} · 等待转换</div>
+                <div class="progress-bar" style="display: none;">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="file-actions">
+                <button class="md-icon-btn primary" style="display: none;" title="预览"><span class="material-icons-round">play_arrow</span></button>
+                <button class="md-icon-btn primary" style="display: none;" title="下载"><span class="material-icons-round">download</span></button>
+                <button class="md-icon-btn error" title="删除"><span class="material-icons-round">close</span></button>
+            </div>
+        `;
+        div.querySelector('.md-icon-btn.error').addEventListener('click', () => { removeFile(item.id); });
+        fileList.appendChild(div);
+    }
+    
+    function updateFileItem(id, updates) {
+        const div = document.getElementById('file-' + id);
+        if (!div) return;
+        const statusEl = div.querySelector('.file-status');
+        const progressBar = div.querySelector('.progress-bar');
+        const progressFill = div.querySelector('.progress-fill');
+        const downloadBtn = div.querySelectorAll('.md-icon-btn')[1];
+        const previewBtn = div.querySelectorAll('.md-icon-btn')[0];
+        const coverImg = div.querySelector('.file-cover');
+        const fileIcon = div.querySelector('.file-icon');
+        if (updates.status === 'processing') {
+            div.className = 'file-item processing';
+            statusEl.textContent = '正在转换...';
+            progressBar.style.display = 'block';
+            if (updates.progress !== undefined) progressFill.style.width = (updates.progress * 100) + '%';
+        } else if (updates.status === 'success') {
+            div.className = 'file-item success';
+            statusEl.textContent = `${updates.format.toUpperCase()} · ${formatFileSize(updates.size)}`;
+            progressBar.style.display = 'none';
+            downloadBtn.style.display = 'flex';
+            previewBtn.style.display = 'flex';
+            downloadBtn.onclick = () => downloadFile(id);
+            previewBtn.onclick = () => previewFile(id);
+            if (updates.coverImage) {
+                const blob = new Blob([updates.coverImage], { type: updates.coverMime || 'image/jpeg' });
+                coverImg.src = URL.createObjectURL(blob);
+                coverImg.classList.add('visible');
+                fileIcon.style.display = 'none';
+            }
+        } else if (updates.status === 'error') {
+            div.className = 'file-item error';
+            statusEl.textContent = '转换失败: ' + updates.error;
+            progressBar.style.display = 'none';
+        }
+    }
+    
+    function removeFile(id) {
+        const index = files.findIndex(f => f.id === id);
+        if (index !== -1) {
+            const file = files[index];
+            if (file.status === 'success') stats.success--;
+            else if (file.status === 'error') stats.fail--;
+            else stats.total--;
+            if (file.needsEkey) pendingMusicexCount--;
+            files.splice(index, 1);
+        }
+        const div = document.getElementById('file-' + id);
+        if (div) div.remove();
+        updateStats();
+        updateButtons();
+        checkForMusicexFiles();
+    }
+    
+    function downloadFile(id) {
+        const file = files.find(f => f.id === id);
+        if (!file || !file.result) return;
+        const blob = new Blob([file.result.audioData], { type: file.result.format.mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const baseName = sanitizeFileName(file.file.name.replace(/\.[^.]+$/, ''));
+        a.download = `${baseName}.${file.result.format.ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    
+    async function downloadAll() {
+        const successFiles = files.filter(f => f.status === 'success' && f.result);
+        if (successFiles.length === 0) return;
+        downloadAllBtn.disabled = true;
+        try {
+            const zip = new JSZip();
+            for (const fileObj of successFiles) {
+                const baseName = sanitizeFileName(fileObj.file.name.replace(/\.[^.]+$/, ''));
+                const fileName = `${baseName}.${fileObj.result.format.ext}`;
+                zip.file(fileName, fileObj.result.audioData);
+            }
+            const content = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(content);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `converted_${Date.now()}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+            console.error('打包下载失败:', error);
+            alert('打包下载失败: ' + error.message);
+        } finally {
+            downloadAllBtn.disabled = false;
+        }
+    }
+    
+    async function convertFile(fileObj) {
+        updateFileItem(fileObj.id, { status: 'processing', progress: 0 });
+        try {
+            const arrayBuffer = await fileObj.file.arrayBuffer();
+            let result;
+            if (fileObj.type === 'ncm') {
+                result = await NCMDecrypt.parse(arrayBuffer, (progress) => { updateFileItem(fileObj.id, { status: 'processing', progress: progress }); });
+                const tags = { title: result.songName, artist: result.artist, album: result.album };
+                if (result.image) {
+                    tags.image = { imageBuffer: result.image, mime: result.imageMime || 'image/jpeg', type: { id: 3, name: 'Front Cover' }, description: '' };
+                }
+                const audioWithTags = ID3Writer.write(tags, result.audioData);
+                result.audioData = audioWithTags;
+            } else {
+                if (fileObj.needsEkey) {
+                    const userEkey = ekeyInput.value.trim();
+                    if (!userEkey) {
+                        fileObj.status = 'pending';
+                        ekeySection.classList.add('visible');
+                        updateFileItem(fileObj.id, { status: 'error', error: '需要 ekey，请输入后重新转换' });
+                        return false;
+                    }
+                }
+                const userEkey = ekeyInput.value.trim() || undefined;
+                result = await QMCDecoder.parse(arrayBuffer, fileObj.ext, userEkey, (progress) => { updateFileItem(fileObj.id, { status: 'processing', progress: progress }); });
+            }
+            fileObj.status = 'success';
+            fileObj.result = result;
+            stats.success++;
+            updateFileItem(fileObj.id, { 
+                status: 'success', 
+                format: result.format.ext, 
+                size: result.audioData.length,
+                coverImage: result.image || null,
+                coverMime: result.imageMime || null
+            });
+            return true;
+        } catch (error) {
+            console.error('转换失败:', error);
+            fileObj.status = 'error';
+            fileObj.error = error.message;
+            stats.fail++;
+            updateFileItem(fileObj.id, { status: 'error', error: error.message });
+            return false;
+        }
+    }
+    
+    async function convertAll() {
+        convertBtn.disabled = true;
+        for (const fileObj of files) {
+            if (fileObj.status === 'pending') { await convertFile(fileObj); updateStats(); }
+        }
+        updateButtons();
+    }
+    
+    function checkForMusicexFiles() {
+        const hasMusicex = files.some(f => f.type === 'qmc' && f.needsEkey && f.status !== 'success');
+        if (hasMusicex) {
+            ekeySection.classList.add('visible');
+        } else {
+            const allResolved = files.every(f => !f.needsEkey || f.status === 'success');
+            if (allResolved) ekeySection.classList.remove('visible');
+        }
+    }
+    
+    function clearAll() {
+        files = []; fileList.innerHTML = ''; stats = { total: 0, success: 0, fail: 0 };
+        pendingMusicexCount = 0;
+        updateStats(); updateButtons();
+        closePlayer();
+        ekeySection.classList.remove('visible');
+        ekeyInput.value = '';
+    }
+    
+    let audio = null;
+    let currentPlayingId = null;
+    
+    const audioPlayer = document.getElementById('audioPlayer');
+    const playerCover = document.getElementById('playerCover');
+    const playerTitle = document.getElementById('playerTitle');
+    const playerArtist = document.getElementById('playerArtist');
+    const playerProgress = document.getElementById('playerProgress');
+    const playerProgressFill = document.getElementById('playerProgressFill');
+    const playerCurrentTime = document.getElementById('playerCurrentTime');
+    const playerDuration = document.getElementById('playerDuration');
+    const playerPlayBtn = document.getElementById('playerPlayBtn');
+    const playerClose = document.getElementById('playerClose');
+    
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    function previewFile(id) {
+        const fileObj = files.find(f => f.id === id);
+        if (!fileObj || !fileObj.result) return;
+        
+        if (currentPlayingId === id && audio && !audio.paused) {
+            audio.pause();
+            playerPlayBtn.innerHTML = '<span class="material-icons-round">play_arrow</span>';
+            updatePreviewButtonState(id, false);
+            return;
+        }
+        
+        if (audio) {
+            audio.pause();
+            URL.revokeObjectURL(audio.src);
+            if (currentPlayingId !== id) {
+                updatePreviewButtonState(currentPlayingId, false);
+            }
+        }
+        
+        const blob = new Blob([fileObj.result.audioData], { type: fileObj.result.format.mime });
+        audio = new Audio(URL.createObjectURL(blob));
+        currentPlayingId = id;
+        
+        audio.addEventListener('loadedmetadata', () => {
+            playerDuration.textContent = formatTime(audio.duration);
+        });
+        
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            playerProgressFill.style.width = progress + '%';
+            playerCurrentTime.textContent = formatTime(audio.currentTime);
+        });
+        
+        audio.addEventListener('ended', () => {
+            playerPlayBtn.innerHTML = '<span class="material-icons-round">play_arrow</span>';
+            updatePreviewButtonState(id, false);
+        });
+        
+        audio.addEventListener('error', (e) => {
+            console.error('音频播放错误:', e);
+            alert('音频播放失败，请检查文件格式');
+        });
+        
+        playerTitle.textContent = fileObj.file.name.replace(/\.[^.]+$/, '');
+        playerArtist.textContent = fileObj.type.toUpperCase() + ' 文件';
+        
+        if (fileObj.result.image) {
+            const coverBlob = new Blob([fileObj.result.image], { type: fileObj.result.imageMime || 'image/jpeg' });
+            playerCover.src = URL.createObjectURL(coverBlob);
+        } else {
+            playerCover.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="%23797585"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
+        }
+        
+        audioPlayer.classList.add('visible');
+        audio.play();
+        playerPlayBtn.innerHTML = '<span class="material-icons-round">pause</span>';
+        updatePreviewButtonState(id, true);
+    }
+    
+    function updatePreviewButtonState(id, isPlaying) {
+        document.querySelectorAll('.file-item').forEach(div => {
+            const btn = div.querySelectorAll('.md-icon-btn')[0];
+            if (btn) {
+                btn.innerHTML = '<span class="material-icons-round">play_arrow</span>';
+            }
+        });
+        
+        if (isPlaying && id !== null) {
+            const div = document.getElementById('file-' + id);
+            if (div) {
+                const btn = div.querySelectorAll('.md-icon-btn')[0];
+                if (btn) {
+                    btn.innerHTML = '<span class="material-icons-round">pause</span>';
+                }
+            }
+        }
+    }
+    
+    function closePlayer() {
+        if (audio) {
+            audio.pause();
+            URL.revokeObjectURL(audio.src);
+            audio = null;
+        }
+        currentPlayingId = null;
+        audioPlayer.classList.remove('visible');
+        updatePreviewButtonState(null, false);
+    }
+    
+    playerPlayBtn.addEventListener('click', () => {
+        if (!audio) return;
+        if (audio.paused) {
+            audio.play();
+            playerPlayBtn.innerHTML = '<span class="material-icons-round">pause</span>';
+            updatePreviewButtonState(currentPlayingId, true);
+        } else {
+            audio.pause();
+            playerPlayBtn.innerHTML = '<span class="material-icons-round">play_arrow</span>';
+            updatePreviewButtonState(currentPlayingId, false);
+        }
+    });
+    
+    playerProgress.addEventListener('click', (e) => {
+        if (!audio) return;
+        const rect = playerProgress.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        audio.currentTime = percent * audio.duration;
+    });
+    
+    playerClose.addEventListener('click', closePlayer);
+    
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('dragover'); });
+    dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+    fileInput.addEventListener('change', (e) => { addFiles(e.target.files); fileInput.value = ''; });
+    convertBtn.addEventListener('click', convertAll);
+    downloadAllBtn.addEventListener('click', downloadAll);
+    clearBtn.addEventListener('click', clearAll);
+    
+    ekeyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const pendingFiles = files.filter(f => f.needsEkey && f.status !== 'success');
+            if (pendingFiles.length > 0) convertAll();
+        }
+    });
+})();
+</script>
+</body>
+</html>
